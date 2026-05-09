@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grupo 3HAT — Reunião de Conselho · Maio 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --bg: #0d0f14;
+  --surface: #13161d;
+  --surface2: #1a1e28;
+  --surface3: #21263300;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #e8eaf0;
+  --muted: #7b8099;
+  --dim: #4a4f63;
+  --accent: #4f7fff;
+  --accent2: #7c5fff;
+  --green: #34d399;
+  --green-dim: rgba(52,211,153,0.12);
+  --green-border: rgba(52,211,153,0.25);
+  --red: #f87171;
+  --red-dim: rgba(248,113,113,0.12);
+  --red-border: rgba(248,113,113,0.25);
+  --amber: #fbbf24;
+  --amber-dim: rgba(251,191,36,0.12);
+  --amber-border: rgba(251,191,36,0.25);
+  --blue-dim: rgba(79,127,255,0.1);
+  --blue-border: rgba(79,127,255,0.25);
+  --r: 10px;
+  --r-lg: 14px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* ── LAYOUT ── */
+.shell { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: 220px;
+  min-height: 100vh;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 100;
+}
+
+.main {
+  margin-left: 220px;
+  flex: 1;
+  padding: 32px 36px 60px;
+  max-width: calc(100vw - 220px);
+}
+
+/* ── SIDEBAR ── */
+.sb-brand {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.sb-brand .name {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  color: var(--text);
+}
+.sb-brand .tag {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.sb-nav { padding: 16px 10px; flex: 1; }
+.sb-section { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); padding: 0 10px; margin: 16px 0 6px; }
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  transition: all 0.15s;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  margin-bottom: 2px;
+}
+.nav-item svg { opacity: 0.6; flex-shrink: 0; }
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: var(--blue-dim); color: #7aaeff; border: 1px solid var(--blue-border); }
+.nav-item.active svg { opacity: 1; }
+
+.sb-footer {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--dim);
+}
+.sb-footer strong { color: var(--muted); display: block; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 3px; }
+
+/* ── PAGES ── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── HEADER ── */
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 28px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+.ph-title { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.ph-name { font-size: 26px; font-weight: 600; letter-spacing: -0.5px; color: var(--text); }
+.ph-sub { font-size: 12px; color: var(--dim); margin-top: 4px; }
+.ph-pills { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+
+/* ── PILLS / BADGES ── */
+.pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px; border-radius: 100px; font-size: 11px; font-weight: 500; border: 1px solid;
+}
+.pill-green { background: var(--green-dim); color: var(--green); border-color: var(--green-border); }
+.pill-red { background: var(--red-dim); color: var(--red); border-color: var(--red-border); }
+.pill-amber { background: var(--amber-dim); color: var(--amber); border-color: var(--amber-border); }
+.pill-blue { background: var(--blue-dim); color: #7aaeff; border-color: var(--blue-border); }
+.pill-gray { background: rgba(255,255,255,0.05); color: var(--muted); border-color: var(--border2); }
+
+/* ── KPI GRID ── */
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+.kpi-grid-2 { grid-template-columns: repeat(2, 1fr); }
+.kpi-grid-3 { grid-template-columns: repeat(3, 1fr); }
+
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 18px 20px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.kpi:hover { border-color: var(--border2); }
+.kpi::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+}
+.kpi.k-blue::before { background: var(--accent); }
+.kpi.k-green::before { background: var(--green); }
+.kpi.k-red::before { background: var(--red); }
+.kpi.k-amber::before { background: var(--amber); }
+.kpi.k-gray::before { background: var(--dim); }
+
+.kpi-label { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.kpi-value { font-size: 24px; font-weight: 600; letter-spacing: -0.5px; color: var(--text); line-height: 1; margin-bottom: 8px; }
+.kpi-sub { font-size: 11px; color: var(--dim); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 20px 22px;
+  margin-bottom: 16px;
+}
+.card-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.card-title { font-size: 11px; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+.card-sub { font-size: 11px; color: var(--dim); }
+
+/* ── LEGEND ── */
+.legend { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.leg { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); }
+.leg-sq { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+.leg-line { width: 14px; height: 2px; flex-shrink: 0; }
+.leg-dash { width: 14px; height: 0; border-top: 2px dashed; flex-shrink: 0; }
+
+/* ── CHART WRAPPER ── */
+.chart-wrap { position: relative; width: 100%; }
+
+/* ── UNIT RANK LIST ── */
+.rank-hdr {
+  display: flex; align-items: center;
+  font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim);
+  padding: 0 0 8px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2px;
+  gap: 8px;
+}
+.rank-row {
+  display: flex; align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  gap: 8px;
+  font-size: 12px;
+  transition: background 0.1s;
+}
+.rank-row:last-child { border-bottom: none; }
+.rank-row:hover { background: var(--surface2); margin: 0 -6px; padding: 9px 6px; border-radius: 6px; }
+.rank-num { width: 18px; color: var(--dim); font-size: 11px; font-family: 'DM Mono', monospace; flex-shrink: 0; }
+.rank-name { width: 72px; font-weight: 500; color: var(--text); flex-shrink: 0; }
+.rank-bar-bg { flex: 1; background: var(--surface2); border-radius: 3px; height: 6px; overflow: hidden; }
+.rank-bar-fill { height: 100%; border-radius: 3px; }
+.rank-pct { width: 42px; text-align: right; font-weight: 500; font-family: 'DM Mono', monospace; font-size: 12px; }
+.rank-rec { width: 62px; text-align: right; color: var(--muted); font-size: 11px; font-family: 'DM Mono', monospace; }
+.rank-delta { width: 58px; text-align: right; }
+
+/* ── ALERTS ── */
+.alert {
+  display: flex; gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--r);
+  border: 1px solid;
+  margin-bottom: 10px;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.alert-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.alert-title { font-weight: 600; display: block; margin-bottom: 2px; font-size: 12px; }
+.alert-w { background: rgba(251,191,36,0.06); border-color: rgba(251,191,36,0.2); color: #f5d174; }
+.alert-s { background: rgba(52,211,153,0.06); border-color: rgba(52,211,153,0.2); color: #6fdbb7; }
+.alert-i { background: rgba(79,127,255,0.06); border-color: rgba(79,127,255,0.2); color: #8ab4ff; }
+.alert-r { background: rgba(248,113,113,0.06); border-color: rgba(248,113,113,0.2); color: #f9a0a0; }
+
+/* ── UNIT DETAIL TABLE ── */
+.unit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.unit-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 16px 18px;
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+.unit-card:hover { border-color: var(--border2); transform: translateY(-1px); }
+.unit-card.selected { border-color: var(--accent); background: rgba(79,127,255,0.05); }
+.unit-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+}
+.unit-card.uc-green::after { background: linear-gradient(90deg, var(--green), transparent); }
+.unit-card.uc-amber::after { background: linear-gradient(90deg, var(--amber), transparent); }
+.unit-card.uc-red::after { background: linear-gradient(90deg, var(--red), transparent); }
+.uc-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+.uc-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.uc-region { font-size: 10px; color: var(--dim); margin-top: 1px; }
+.uc-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.uc-metric { }
+.uc-ml { font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); margin-bottom: 2px; }
+.uc-mv { font-size: 15px; font-weight: 600; letter-spacing: -0.3px; }
+.uc-ms { font-size: 10px; color: var(--dim); }
+
+/* ── UNIT DETAIL PANEL ── */
+.detail-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 22px 24px;
+  margin-top: 16px;
+}
+.dp-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.dp-name { font-size: 18px; font-weight: 600; color: var(--text); }
+.dp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+.dp-stat { background: var(--surface2); border-radius: var(--r); padding: 12px 14px; }
+.dp-sl { font-size: 9px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--dim); margin-bottom: 4px; }
+.dp-sv { font-size: 16px; font-weight: 600; color: var(--text); }
+.dp-ss { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+/* ── COMPARISON TABLE ── */
+.comp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.comp-table th {
+  text-align: left; padding: 8px 10px;
+  font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--dim); border-bottom: 1px solid var(--border);
+  font-weight: 500; white-space: nowrap;
+}
+.comp-table th.r { text-align: right; }
+.comp-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); color: var(--text); }
+.comp-table td.r { text-align: right; font-family: 'DM Mono', monospace; }
+.comp-table td.muted { color: var(--muted); }
+.comp-table tr:last-child td { border-bottom: none; }
+.comp-table tr:hover td { background: var(--surface2); }
+.comp-table .unit-nm { font-weight: 500; }
+
+/* ── ASK BUTTONS ── */
+.ask-btn {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; padding: 11px 14px;
+  font-size: 12px; cursor: pointer;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  background: var(--surface2);
+  color: var(--text);
+  margin-bottom: 8px;
+  text-align: left;
+  transition: all 0.15s;
+  font-family: 'DM Sans', sans-serif;
+}
+.ask-btn:hover { border-color: var(--border2); background: var(--surface); }
+.ask-btn .ask-icon { color: var(--accent); font-size: 15px; flex-shrink: 0; }
+.ask-btn .ask-arr { margin-left: auto; color: var(--dim); font-size: 12px; }
+
+/* ── DIVIDER ── */
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+/* ── SPLIT ── */
+.split2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.split3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+/* ── TAB FILTER ── */
+.tab-filter { display: flex; gap: 4px; margin-bottom: 16px; }
+.tf-btn {
+  padding: 5px 12px; font-size: 11px; cursor: pointer;
+  border: 1px solid var(--border); border-radius: 6px;
+  background: transparent; color: var(--muted);
+  transition: all 0.15s; font-family: 'DM Sans', sans-serif;
+}
+.tf-btn:hover { color: var(--text); border-color: var(--border2); }
+.tf-btn.active { background: var(--blue-dim); color: #7aaeff; border-color: var(--blue-border); }
+
+/* ── MONO ── */
+.mono { font-family: 'DM Mono', monospace; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 10px; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sb-brand">
+    <div class="name">Grupo 3HAT</div>
+    <div class="tag">Painel do conselho · Mai 2026</div>
+  </div>
+  <div class="sb-nav">
+    <div class="sb-section">Análises</div>
+    <button class="nav-item active" onclick="showPage('overview',this)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Visão geral
+    </button>
+    <button class="nav-item" onclick="showPage('unidades',this)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+      Por unidade
+    </button>
+    <button class="nav-item" onclick="showPage('comparativo',this)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Comparativo
+    </button>
+    <button class="nav-item" onclick="showPage('custos',this)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      Estrutura de custos
+    </button>
+    <div class="sb-section">Governança</div>
+    <button class="nav-item" onclick="showPage('alertas',this)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Alertas
+    </button>
+  </div>
+  <div class="sb-footer">
+    <strong>Período</strong>
+    Jan 2024 – Abr 2026
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- ════════════════ VISÃO GERAL ════════════════ -->
+<div id="pg-overview" class="page active">
+  <div class="page-header">
+    <div>
+      <div class="ph-title">Reunião de conselho · maio 2026</div>
+      <div class="ph-name">Grupo 3HAT</div>
+      <div class="ph-sub">DRE consolidado · Jan/24 – Abr/26 · 10 unidades</div>
+    </div>
+    <div class="ph-pills">
+      <span class="pill pill-green">↑ Receita +26% em 2025</span>
+      <span class="pill pill-blue">Margem 16,9% em 2026 YTD</span>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi k-gray">
+      <div class="kpi-label">Receita 2024</div>
+      <div class="kpi-value">R$ 9,2M</div>
+      <div class="kpi-sub"><span class="pill pill-gray">Base</span></div>
+    </div>
+    <div class="kpi k-blue">
+      <div class="kpi-label">Receita 2025</div>
+      <div class="kpi-value">R$ 11,6M</div>
+      <div class="kpi-sub"><span class="pill pill-green">+26% vs 2024</span></div>
+    </div>
+    <div class="kpi k-green">
+      <div class="kpi-label">Receita 2026 YTD</div>
+      <div class="kpi-value">R$ 4,1M</div>
+      <div class="kpi-sub" style="color:var(--dim)">Jan–Abr · 4 meses</div>
+    </div>
+    <div class="kpi k-green">
+      <div class="kpi-label">Run rate 2026</div>
+      <div class="kpi-value">R$ 12,4M</div>
+      <div class="kpi-sub"><span class="pill pill-green">+7% projetado</span></div>
+    </div>
+  </div>
+
+  <div class="kpi-grid" style="margin-bottom:24px">
+    <div class="kpi k-gray">
+      <div class="kpi-label">Lucro líquido 2024</div>
+      <div class="kpi-value">R$ 1,18M</div>
+      <div class="kpi-sub" style="color:var(--dim)">Margem 12,9%</div>
+    </div>
+    <div class="kpi k-blue">
+      <div class="kpi-label">Lucro líquido 2025</div>
+      <div class="kpi-value">R$ 1,81M</div>
+      <div class="kpi-sub"><span class="pill pill-green">+53% · Margem 15,6%</span></div>
+    </div>
+    <div class="kpi k-green">
+      <div class="kpi-label">Lucro 2026 YTD</div>
+      <div class="kpi-value">R$ 697K</div>
+      <div class="kpi-sub" style="color:var(--dim)">Margem 16,9%</div>
+    </div>
+    <div class="kpi k-blue">
+      <div class="kpi-label">Lucro distribuído 2025</div>
+      <div class="kpi-value">R$ 1,40M</div>
+      <div class="kpi-sub" style="color:var(--dim)">77% do lucro total</div>
+    </div>
+  </div>
+
+  <div class="split2">
+    <div class="card">
+      <div class="card-hd">
+        <span class="card-title">Receita mensal</span>
+        <div class="legend">
+          <span class="leg"><span class="leg-dash" style="border-color:var(--dim)"></span>2024</span>
+          <span class="leg"><span class="leg-line" style="background:var(--accent)"></span>2025</span>
+          <span class="leg"><span class="leg-dash" style="border-color:var(--green)"></span>2026</span>
+        </div>
+      </div>
+      <div class="chart-wrap" style="height:200px"><canvas id="cRec" role="img" aria-label="Receita mensal 2024-2026">Receita crescendo de ~R$700K para R$1,2M/mês.</canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-hd">
+        <span class="card-title">Margem líquida mensal (%)</span>
+        <div class="legend">
+          <span class="leg"><span class="leg-line" style="background:var(--dim)"></span>2024</span>
+          <span class="leg"><span class="leg-line" style="background:var(--accent)"></span>2025</span>
+          <span class="leg"><span class="leg-line" style="background:var(--green)"></span>2026</span>
+        </div>
+      </div>
+      <div class="chart-wrap" style="height:200px"><canvas id="cMarg" role="img" aria-label="Margem mensal">Margem entre 6% e 35%.</canvas></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <span class="card-title">Receita e margem por unidade — 2025 completo</span>
+      <div class="legend">
+        <span class="leg"><span class="leg-sq" style="background:var(--accent);opacity:.7"></span>Receita 2025</span>
+        <span class="leg"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--amber)"></span>Margem %</span>
+      </div>
+    </div>
+    <div class="chart-wrap" style="height:240px"><canvas id="cUnits" role="img" aria-label="Receita e margem por unidade 2025">SJP1 lidera receita; CL2 e SJP1 lideram margem.</canvas></div>
+  </div>
+</div>
+
+<!-- ════════════════ POR UNIDADE ════════════════ -->
+<div id="pg-unidades" class="page">
+  <div class="page-header">
+    <div>
+      <div class="ph-title">Detalhe por unidade</div>
+      <div class="ph-name">Performance individual</div>
+      <div class="ph-sub">Clique em uma unidade para ver o histórico completo</div>
+    </div>
+  </div>
+
+  <div id="unit-cards-grid" class="unit-grid"></div>
+
+  <div class="detail-panel" id="detail-panel">
+    <div class="dp-header">
+      <div>
+        <div class="dp-name" id="dp-unit-name">SJP 1</div>
+        <div style="font-size:11px;color:var(--dim);margin-top:3px" id="dp-unit-sub">São José dos Pinhais · Curitiba</div>
+      </div>
+      <div class="legend">
+        <span class="leg"><span class="leg-dash" style="border-color:var(--dim)"></span>2024</span>
+        <span class="leg"><span class="leg-line" style="background:var(--accent)"></span>2025</span>
+        <span class="leg"><span class="leg-dash" style="border-color:var(--green)"></span>2026</span>
+      </div>
+    </div>
+    <div class="dp-grid" id="dp-stats"></div>
+    <div class="split2">
+      <div>
+        <div class="card-title" style="margin-bottom:12px">Receita mensal</div>
+        <div class="chart-wrap" style="height:160px"><canvas id="dpRec" role="img" aria-label="Receita mensal da unidade">Histórico de receita.</canvas></div>
+      </div>
+      <div>
+        <div class="card-title" style="margin-bottom:12px">Margem líquida (%)</div>
+        <div class="chart-wrap" style="height:160px"><canvas id="dpMarg" role="img" aria-label="Margem mensal da unidade">Histórico de margem.</canvas></div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="split3" style="margin-top:0">
+      <div>
+        <div class="card-title" style="margin-bottom:12px">Custo RH (%)</div>
+        <div class="chart-wrap" style="height:140px"><canvas id="dpRH" role="img" aria-label="RH mensal">Custo RH.</canvas></div>
+      </div>
+      <div>
+        <div class="card-title" style="margin-bottom:12px">Insumo (%)</div>
+        <div class="chart-wrap" style="height:140px"><canvas id="dpIns" role="img" aria-label="Insumo mensal">Custo Insumo.</canvas></div>
+      </div>
+      <div>
+        <div class="card-title" style="margin-bottom:12px">Ocupação (%)</div>
+        <div class="chart-wrap" style="height:140px"><canvas id="dpOcp" role="img" aria-label="Ocupação mensal">Custo Ocupação.</canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ COMPARATIVO ════════════════ -->
+<div id="pg-comparativo" class="page">
+  <div class="page-header">
+    <div>
+      <div class="ph-title">Comparativo entre unidades</div>
+      <div class="ph-name">Ranking & Benchmarks</div>
+      <div class="ph-sub">2026 YTD vs 2025 completo</div>
+    </div>
+  </div>
+
+  <div class="split2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-hd">
+        <span class="card-title">Ranking — Margem 2026 YTD</span>
+      </div>
+      <div class="rank-hdr">
+        <span class="rank-num">#</span>
+        <span class="rank-name">Unidade</span>
+        <span style="flex:1">Margem</span>
+        <span class="rank-rec">Receita</span>
+        <span class="rank-delta">Δ vs 2025</span>
+      </div>
+      <div id="rankByMarg"></div>
+    </div>
+    <div class="card">
+      <div class="card-hd">
+        <span class="card-title">Ranking — Receita 2026 YTD</span>
+      </div>
+      <div class="rank-hdr">
+        <span class="rank-num">#</span>
+        <span class="rank-name">Unidade</span>
+        <span style="flex:1">Receita</span>
+        <span class="rank-pct">Margem</span>
+        <span class="rank-delta">Δ Marg</span>
+      </div>
+      <div id="rankByRec"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <span class="card-title">Tabela comparativa completa — 2025 e 2026 YTD</span>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="comp-table" id="compTable"></table>
+    </div>
+  </div>
+
+  <div class="split2">
+    <div class="card">
+      <div class="card-hd">
+        <span class="card-title">Curitiba vs Maringá</span>
+      </div>
+      <div class="chart-wrap" style="height:220px"><canvas id="cRegion" role="img" aria-label="Receita Curitiba vs Maringá">Comparativo regional.</canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-hd">
+        <span class="card-title">Dispersão — Receita vs Margem 2025</span>
+      </div>
+      <div class="chart-wrap" style="height:220px"><canvas id="cScatter" role="img" aria-label="Dispersão receita vs margem por unidade">Cada ponto = uma unidade.</canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ CUSTOS ════════════════ -->
+<div id="pg-custos" class="page">
+  <div class="page-header">
+    <div>
+      <div class="ph-title">Estrutura de custos</div>
+      <div class="ph-name">RH · Insumo · Ocupação</div>
+      <div class="ph-sub">Análise vs metas e evolução mensal</div>
+    </div>
+  </div>
+
+  <div class="kpi-grid kpi-grid-3" style="margin-bottom:24px">
+    <div class="kpi k-red">
+      <div class="kpi-label">RH · meta 19%</div>
+      <div class="kpi-value" style="color:var(--red)">25,4%</div>
+      <div class="kpi-sub"><span class="pill pill-red">+6,4pp acima · 2025</span></div>
+    </div>
+    <div class="kpi k-green">
+      <div class="kpi-label">Ocupação · meta 12%</div>
+      <div class="kpi-value">12,1%</div>
+      <div class="kpi-sub"><span class="pill pill-green">Dentro da meta</span></div>
+    </div>
+    <div class="kpi k-green">
+      <div class="kpi-label">Insumo · meta 28%</div>
+      <div class="kpi-value">27,1%</div>
+      <div class="kpi-sub"><span class="pill pill-green">Dentro da meta</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <span class="card-title">RH e insumo mensais — 2025 vs 2026</span>
+      <div class="legend">
+        <span class="leg"><span class="leg-line" style="background:var(--accent)"></span>RH 2025</span>
+        <span class="leg"><span class="leg-dash" style="border-color:var(--green)"></span>RH 2026</span>
+        <span class="leg"><span class="leg-line" style="background:var(--amber);opacity:.7"></span>Insumo 2025</span>
+        <span class="leg"><span class="leg-dash" style="border-color:var(--dim)"></span>Meta RH 19%</span>
+      </div>
+    </div>
+    <div class="chart-wrap" style="height:220px"><canvas id="cCustos" role="img" aria-label="Evolução de custos mensais">RH acima da meta em quase todos os meses.</canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <span class="card-title">RH por unidade vs meta 19% — 2026 YTD</span>
+      <div class="legend">
+        <span class="leg"><span class="leg-sq" style="background:var(--red)"></span>&gt; 24%</span>
+        <span class="leg"><span class="leg-sq" style="background:var(--amber)"></span>19–24%</span>
+        <span class="leg"><span class="leg-sq" style="background:var(--green)"></span>&lt; 19%</span>
+      </div>
+    </div>
+    <div class="chart-wrap" style="height:220px"><canvas id="cRHUnit" role="img" aria-label="RH por unidade vs meta">Custo RH por unidade comparado com meta.</canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><span class="card-title">Breakdown de custos por unidade — 2026 YTD (média %)</span></div>
+    <div style="overflow-x:auto">
+      <table class="comp-table" id="costTable"></table>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ ALERTAS ════════════════ -->
+<div id="pg-alertas" class="page">
+  <div class="page-header">
+    <div>
+      <div class="ph-title">Governança</div>
+      <div class="ph-name">Alertas & Agenda do conselho</div>
+      <div class="ph-sub">Pontos críticos e perguntas estratégicas</div>
+    </div>
+  </div>
+
+  <div class="split2">
+    <div>
+      <div style="font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);margin-bottom:12px">Pontos críticos</div>
+      <div class="alert alert-r">
+        <span class="alert-icon">⚠</span>
+        <div><span class="alert-title">RH estruturalmente acima da meta</span>Custo médio de 25,4% vs meta 19% em 2025. Em 2026: jan=19,5%, fev=25,8%, mar=22,5%, abr=27,1%. Impacto estimado: R$ 750K+ ao ano em custo excedente.</div>
+      </div>
+      <div class="alert alert-w">
+        <span class="alert-icon">⚠</span>
+        <div><span class="alert-title">MGA7 com margem crítica em 2026</span>Margem de 9,0% em 2026 YTD vs 14,5% em 2025 — queda de 5,5pp. Receita cresceu +3% mas custos deterioraram. Revisão urgente.</div>
+      </div>
+      <div class="alert alert-w">
+        <span class="alert-icon">⚠</span>
+        <div><span class="alert-title">CTBA 7 com receita em queda</span>Run rate 2026 de R$ 1,19M vs R$ 1,41M em 2025 — recuo de -16%. Margem caiu de 17,2% para 12,4%. Monitorar.</div>
+      </div>
+      <div class="alert alert-w">
+        <span class="alert-icon">⚠</span>
+        <div><span class="alert-title">MGA5 com margem negativa em mar/26</span>Margem de -4,4% em março/26. Insumo chegou a 41,5% da receita naquele mês. Avaliar sazonalidade vs problema estrutural.</div>
+      </div>
+    </div>
+    <div>
+      <div style="font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);margin-bottom:12px">Destaques positivos</div>
+      <div class="alert alert-s">
+        <span class="alert-icon">✓</span>
+        <div><span class="alert-title">Crescimento consolidado consistente</span>+26% de receita em 2025. Run rate 2026 aponta +7% adicional. Margem em trajetória ascendente: 12,9% → 15,6% → 16,9%.</div>
+      </div>
+      <div class="alert alert-s">
+        <span class="alert-icon">✓</span>
+        <div><span class="alert-title">SJP 1 com melhor margem do grupo</span>24,0% de margem em 2026 YTD — +3,5pp vs 2025. Maior receita do grupo (R$ 615K em 4 meses) e melhor lucratividade.</div>
+      </div>
+      <div class="alert alert-s">
+        <span class="alert-icon">✓</span>
+        <div><span class="alert-title">CL 2 acelerando forte em 2026</span>+2,6pp de margem (20,9% → 23,5%) e receita crescendo +15% vs 2025. Melhor evolução de margem do semestre.</div>
+      </div>
+      <div class="alert alert-i">
+        <span class="alert-icon">↺</span>
+        <div><span class="alert-title">CTBA9 em turnaround confirmado</span>Saiu de -5,9% de margem em 2025 para +12,6% em 2026 YTD. RH caiu de 38% para 22% da receita. Monitorar continuidade.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <div style="font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);margin-bottom:12px">Perguntas estratégicas para o conselho</div>
+  <div class="split2">
+    <div>
+      <button class="ask-btn" onclick="sendPrompt('Qual plano de ação concreto para reduzir o custo de RH de 25,4% para a meta de 19% no Grupo 3HAT? Quais alavancas têm maior impacto?')">
+        <span class="ask-icon">👥</span>Plano de ação para reduzir RH à meta de 19%<span class="ask-arr">↗</span>
+      </button>
+      <button class="ask-btn" onclick="sendPrompt('Diagnóstico detalhado de CTBA7 e MGA7: por que estão perdendo margem em 2026? Quais ações recomendar ao conselho?')">
+        <span class="ask-icon">🏪</span>Diagnóstico de CTBA7 e MGA7<span class="ask-arr">↗</span>
+      </button>
+      <button class="ask-btn" onclick="sendPrompt('Projeção de receita e lucro do Grupo 3HAT para 2S2026 com base na tendência atual de cada unidade.')">
+        <span class="ask-icon">📈</span>Projeção 2S2026 por unidade<span class="ask-arr">↗</span>
+      </button>
+    </div>
+    <div>
+      <button class="ask-btn" onclick="sendPrompt('Quais unidades do Grupo 3HAT devem ser priorizadas para expansão ou investimento em 2026-2027 com base nos indicadores de DRE?')">
+        <span class="ask-icon">🚀</span>Quais unidades priorizar para expansão?<span class="ask-arr">↗</span>
+      </button>
+      <button class="ask-btn" onclick="sendPrompt('O MGA5 teve margem negativa em março/26. É sazonalidade ou problema estrutural? Como diagnosticar?')">
+        <span class="ask-icon">🔍</span>Diagnóstico MGA5 — sazonalidade ou estrutural?<span class="ask-arr">↗</span>
+      </button>
+      <button class="ask-btn" onclick="sendPrompt('Monte um resumo executivo em 10 linhas do Grupo 3HAT para apresentar hoje ao conselho.')">
+        <span class="ask-icon">📄</span>Gerar resumo executivo para apresentação<span class="ask-arr">↗</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+// ── DATA ──
+const M12 = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const M4 = ['Jan','Fev','Mar','Abr'];
+
+const GRUPO = {
+  rec24:[755241,684691,705178,618064,674319,700565,723289,724573,793208,763317,907056,1137339],
+  rec25:[941159,850183,982489,738203,881647,787193,919842,956257,927344,912966,1201917,1493935],
+  rec26:[1176945,955822,1049524,945529],
+  luc24:[6.1,21.6,22.1,17.7,14.2,11.6,9.8,26.2,23.4,13.2,25.5,14.4],
+  luc25:[14.2,11.8,22.0,-3.9,21.8,14.3,16.1,19.8,17.6,5.2,17.0,22.3],
+  luc26:[19.3,15.2,17.9,14.4],
+  rh25:[23.5,25.8,22.6,30.0,24.9,27.7,25.7,25.3,26.4,24.4,25.4,23.2],
+  ins25:[31.1,27.6,24.0,36.2,19.0,24.6,27.4,23.5,25.0,34.6,26.7,25.4],
+  rh26:[19.5,25.8,22.5,27.1],
+};
+
+const UNITS = [
+  {id:'sjp1', name:'SJP 1', region:'Curitiba',
+   rec24:[120808,117688,122794,112364,121412,127334,117620,118306,128541,115644,153192,190698],
+   rec25:[149865,135909,155626,113186,143283,123738,144353,145969,145496,139108,173398,235388],
+   rec26:[176990,144653,158986,134372],
+   luc25:[21.0,19.6,14.0,-10.9,32.6,24.0,20.5,18.6,25.3,10.8,26.0,30.7],
+   luc26:[32.7,24.2,23.8,12.3],
+   rh25:[17.7,19.7,19.3,22.1,17.6,23.1,25.2,20.1,21.2,18.9,23.0,17.2],
+   rh26:[15.6,19.1,18.8,22.3],
+   ins25:[29.4,27.1,26.3,27.2,18.3,17.2,22.6,29.4,20.0,33.9,24.7,36.2],
+   ins26:[21.0,20.0,20.0,25.0],
+   ocp25:[10.2,10.8,9.9,12.4,10.2,11.2,10.1,10.1,10.3,10.7,10.2,8.2],
+   ocp26:[9.7,10.9,10.4,10.3],
+   rec25_tot:1805320, luc25_avg:20.5, rec26_ytd:615001, luc26_ytd:24.0},
+
+  {id:'ctba3', name:'CTBA 3', region:'Curitiba',
+   rec24:[118000,102279,112188,102578,101481,106310,118792,113744,111395,105246,124981,145170],
+   rec25:[124891,110405,128132,95547,111733,96232,120631,113930,108227,113019,135939,155752],
+   rec26:[127493,98543,114573,106073],
+   luc25:[13.3,11.9,24.2,0.4,26.1,11.5,22.0,19.0,14.2,14.7,18.2,21.3],
+   luc26:[18.3,8.2,28.7,16.6],
+   rh25:[19.0,23.3,21.4,29.7,25.0,25.5,19.5,25.9,25.9,15.8,21.5,23.1],
+   rh26:[21.0,26.7,25.4,24.6],
+   ins25:[35.6,29.6,23.4,35.1,16.1,29.1,25.3,23.2,26.7,32.2,28.0,22.3],
+   ins26:[28.0,28.0,11.0,26.0],
+   ocp25:[9.8,10.4,9.7,11.1,10.2,11.1,10.0,9.7,10.9,10.4,9.5,10.6],
+   ocp26:[9.7,10.9,10.3,10.0],
+   rec25_tot:1414439, luc25_avg:16.9, rec26_ytd:446682, luc26_ytd:18.3},
+
+  {id:'ctba5', name:'CTBA 5', region:'Curitiba',
+   rec24:[117513,102474,101446,87056,107192,97324,103221,104452,111570,106221,125761,180452],
+   rec25:[132198,102973,127758,87761,112523,100869,112050,127877,112119,108381,127289,171899],
+   rec26:[130912,113998,108900,109329],
+   luc25:[18.0,13.9,27.2,-9.8,9.9,11.7,16.4,14.6,21.5,3.4,11.1,7.9],
+   luc26:[21.6,12.8,6.3,22.0],
+   rh25:[17.5,19.8,20.5,28.8,23.1,27.1,23.8,19.9,22.5,23.4,24.2,25.6],
+   rh26:[22.7,23.8,24.8,23.7],
+   ins25:[30.0,29.0,26.6,41.0,21.0,23.1,23.8,32.0,16.6,34.7,28.1,29.7],
+   ins26:[20.3,26.7,29.1,16.9],
+   ocp25:[12.8,15.4,12.8,17.7,13.8,15.5,14.2,13.1,14.5,16.4,15.1,15.6],
+   ocp26:[14.1,14.9,15.4,15.2],
+   rec25_tot:1423697, luc25_avg:12.6, rec26_ytd:463140, luc26_ytd:15.9},
+
+  {id:'cl2', name:'CL 2', region:'Curitiba',
+   rec24:[105057,85904,80229,70059,70598,78351,79473,89402,107352,82648,108243,120338],
+   rec25:[116815,83075,104082,66026,74839,73282,84029,89796,108527,91474,143538,173307],
+   rec26:[146487,116291,109201,105582],
+   luc25:[28.9,18.0,16.0,-2.7,39.0,20.0,13.7,16.8,24.4,-22.4,38.1,33.5],
+   luc26:[17.4,28.1,23.2,27.1],
+   rh25:[19.0,21.7,22.4,27.7,22.2,24.7,20.7,26.6,29.7,33.1,17.3,18.9],
+   rh26:[17.9,21.3,19.8,20.8],
+   ins25:[23.8,29.6,30.8,42.1,6.7,18.5,32.8,26.8,15.1,59.2,9.9,22.2],
+   ins26:[34.9,18.3,25.8,20.6],
+   ocp25:[7.9,9.4,8.4,11.8,10.1,10.4,9.1,8.6,8.3,8.9,8.1,7.1],
+   ocp26:[7.3,8.0,8.2,7.3],
+   rec25_tot:1208788, luc25_avg:20.9, rec26_ytd:477560, luc26_ytd:23.5},
+
+  {id:'ctba7', name:'CTBA 7', region:'Curitiba',
+   rec24:[89915,87064,89292,72042,87645,87840,93805,90330,102565,93848,122234,161820],
+   rec25:[112416,100088,108817,92674,116839,104681,115635,119681,114099,114504,136669,175361],
+   rec26:[116029,97165,92849,89383],
+   luc25:[7.6,13.0,9.4,8.9,25.3,18.8,20.4,12.5,29.5,8.9,12.0,31.6],
+   luc26:[15.5,17.5,10.5,4.9],
+   rh25:[22.2,21.0,22.8,26.0,21.8,22.0,20.6,22.1,20.8,21.5,20.8,14.9],
+   rh26:[19.2,25.9,24.2,40.0],
+   ins25:[36.0,33.0,28.3,29.7,20.9,22.8,27.4,33.1,15.3,32.9,35.6,18.4],
+   ins26:[31.5,21.1,26.0,18.8],
+   ocp25:[12.0,13.5,12.3,14.4,11.5,12.9,11.6,11.3,12.0,12.1,10.2,13.0],
+   ocp26:[10.9,12.9,13.5,13.8],
+   rec25_tot:1411464, luc25_avg:17.2, rec26_ytd:395426, luc26_ytd:12.4},
+
+  {id:'ctba11', name:'CTBA 11', region:'Curitiba',
+   rec24:[null,null,null,null,null,null,null,null,null,null,null,null],
+   rec25:[null,null,null,null,null,null,null,null,null,18158,97072,133074],
+   rec26:[106270,86392,84608,81967],
+   luc25:[null,null,null,null,null,null,null,null,null,null,7.9,19.5],
+   luc26:[21.1,11.8,18.7,4.9],
+   rh25:[null,null,null,null,null,null,null,null,null,null,29.0,26.0],
+   rh26:[23.0,31.8,28.1,27.1],
+   ins25:[null,null,null,null,null,null,null,null,null,null,25.4,22.5],
+   ins26:[22.2,17.3,11.8,28.1],
+   ocp25:[null,null,null,null,null,null,null,null,null,null,19.2,14.3],
+   ocp26:[15.2,17.9,19.3,20.0],
+   rec25_tot:248303, luc25_avg:13.5, rec26_ytd:359237, luc26_ytd:14.6},
+
+  {id:'mga3', name:'MGA3', region:'Maringá',
+   rec24:[123972,115428,117712,104261,112918,118754,123474,117522,128496,121138,127573,162078],
+   rec25:[142874,116731,137264,103248,125557,111897,135388,131001,121982,115999,138350,162927],
+   rec26:[128592,106379,106770,92312],
+   luc25:[12.2,-6.4,35.2,-4.9,21.7,17.5,17.7,30.5,5.9,-5.4,15.8,23.3],
+   luc26:[1.6,9.5,40.3,11.3],
+   rh25:[29.0,23.2,18.2,32.5,21.1,19.9,21.8,21.8,25.4,22.0,25.9,24.8],
+   rh26:[19.4,27.9,23.9,27.8],
+   ins25:[25.1,36.2,14.7,33.5,24.7,28.1,27.6,15.8,36.6,36.2,25.1,18.6],
+   ins26:[45.4,29.4,20.6,29.6],
+   ocp25:[9.8,11.1,9.5,12.2,10.0,11.1,9.6,9.8,10.5,11.1,9.6,12.0],
+   ocp26:[10.4,12.3,12.3,13.1],
+   rec25_tot:1543219, luc25_avg:14.6, rec26_ytd:434054, luc26_ytd:15.1},
+
+  {id:'mga5', name:'MGA5', region:'Maringá',
+   rec24:[79976,73853,81517,69703,73074,84652,86904,90819,98960,94435,92510,113033],
+   rec25:[89062,79369,87102,79726,89808,84444,104273,110974,105349,107842,124417,133682],
+   rec26:[123721,104502,98054,92872],
+   luc25:[7.1,4.4,27.5,8.2,7.3,14.7,13.1,33.2,17.6,21.9,11.7,21.3],
+   luc26:[32.7,7.4,-4.4,15.7],
+   rh25:[30.8,37.4,21.2,33.5,30.5,22.7,22.3,21.6,21.8,19.6,22.9,23.0],
+   rh26:[20.2,25.5,26.0,36.8],
+   ins25:[29.0,27.1,20.0,27.1,29.0,30.1,34.0,14.4,30.3,26.8,32.2,25.4],
+   ins26:[16.3,38.2,41.5,14.7],
+   ocp25:[9.4,10.2,9.7,10.2,9.4,10.2,8.9,8.9,8.9,9.0,8.6,8.4],
+   ocp26:[8.5,9.3,9.8,8.7],
+   rec25_tot:1196049, luc25_avg:16.3, rec26_ytd:419150, luc26_ytd:13.9},
+
+  {id:'mga7', name:'MGA7', region:'Maringá',
+   rec24:[null,null,null,null,null,null,null,null,null,null,null,null],
+   rec25:[22647,70078,78092,57173,59320,54620,62558,67245,63204,58974,72187,91612],
+   rec26:[74445,57676,57449,52093],
+   luc25:[0.0,19.7,42.3,-10.8,13.8,2.8,12.6,21.1,4.5,17.7,16.4,13.5],
+   luc26:[11.1,2.8,13.4,8.1],
+   rh25:[null,34.1,23.7,38.6,37.0,36.2,33.7,31.7,29.6,26.8,29.7,24.1],
+   rh26:[13.1,23.7,20.0,29.7],
+   ins25:[null,21.7,9.3,41.9,16.6,28.3,23.0,17.6,35.6,23.3,25.8,29.0],
+   ins26:[42.2,35.0,26.9,21.6],
+   ocp25:[null,11.2,10.2,14.1,13.5,14.3,12.4,12.6,12.6,13.6,11.2,17.6],
+   ocp26:[13.0,14.8,14.8,16.1],
+   rec25_tot:757710, luc25_avg:14.5, rec26_ytd:241662, luc26_ytd:9.0},
+
+  {id:'ctba9', name:'CTBA9', region:'Maringá',
+   rec24:[null,null,null,null,null,null,null,null,4330,44137,52560,63750],
+   rec25:[50391,51555,55617,42862,47746,37430,40924,49784,48342,45507,53058,60932],
+   rec26:[46005,30223,118134,81545],
+   luc25:[-9.4,16.8,-5.7,-22.5,9.1,-19.9,-18.2,2.5,-2.8,-11.1,-12.4,-5.7],
+   luc26:[2.9,28.6,10.8,14.9],
+   rh25:[32.7,32.1,34.3,30.6,25.8,48.3,43.9,38.1,40.7,38.4,39.6,34.4],
+   rh26:[22.6,32.7,14.3,17.7],
+   ins25:[40.1,15.0,36.5,47.9,17.8,23.9,30.0,19.6,28.8,32.4,32.1,29.9],
+   ins26:[37.5,18.0,39.5,35.5],
+   ocp25:[17.1,17.0,16.0,20.5,25.6,23.8,21.7,18.8,13.9,15.8,17.1,19.3],
+   ocp26:[14.9,11.7,7.7,10.3],
+   rec25_tot:584146, luc25_avg:-5.9, rec26_ytd:275907, luc26_ytd:12.6},
+];
+
+// ── HELPERS ──
+const fK = v => v == null ? '—' : v>=1e6 ? 'R$'+(v/1e6).toFixed(2).replace('.',',')+'M' : 'R$'+(v/1e3).toFixed(0)+'K';
+const fP = v => v == null ? '—' : v.toFixed(1)+'%';
+const nn = arr => arr.filter(v=>v!=null);
+const avg = arr => { const a=nn(arr); return a.length ? a.reduce((s,v)=>s+v,0)/a.length : null; }
+const sumArr = arr => nn(arr).reduce((s,v)=>s+v,0);
+
+function pColor(v, thr1=15, thr2=10) {
+  if(v==null) return 'var(--dim)';
+  if(v >= thr1) return 'var(--green)';
+  if(v >= thr2) return 'var(--amber)';
+  return 'var(--red)';
+}
+function ucClass(v) {
+  if(v==null) return '';
+  if(v >= 15) return 'uc-green';
+  if(v >= 10) return 'uc-amber';
+  return 'uc-red';
+}
+
+const BASE_OPTS = {
+  responsive:true, maintainAspectRatio:false,
+  plugins:{legend:{display:false}, tooltip:{displayColors:false,
+    backgroundColor:'#1a1e28', borderColor:'rgba(255,255,255,0.1)', borderWidth:1,
+    titleColor:'#e8eaf0', bodyColor:'#7b8099', padding:10
+  }},
+};
+const axStyle = {
+  grid:{color:'rgba(255,255,255,0.04)'},
+  ticks:{color:'#4a4f63', font:{size:10, family:"'DM Mono', monospace"}}
+};
+
+let charts = {};
+function destroyChart(id) { if(charts[id]){ charts[id].destroy(); delete charts[id]; } }
+
+// ── NAV ──
+function showPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById('pg-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name==='unidades' && !window._unitsDone) { buildUnitCards(); window._unitsDone=true; }
+  if(name==='comparativo' && !window._compDone) { buildComparativo(); window._compDone=true; }
+  if(name==='custos' && !window._costosDone) { buildCustos(); window._costosDone=true; }
+}
+
+// ── OVERVIEW CHARTS ──
+function buildOverview() {
+  const lineDefaults = (data, color, dash=[]) => ({
+    data, borderColor:color, backgroundColor:'transparent',
+    borderWidth:1.5, pointRadius:0, fill:false, tension:0.35,
+    borderDash:dash
+  });
+  charts.cRec = new Chart(document.getElementById('cRec'), {
+    type:'line',
+    data:{labels:M12, datasets:[
+      {...lineDefaults(GRUPO.rec24,'#4a4f63',[4,3]), label:'2024'},
+      {...lineDefaults(GRUPO.rec25,'#4f7fff'), label:'2025', borderWidth:2,
+        fill:{target:'origin',above:'rgba(79,127,255,0.05)'}},
+      {...lineDefaults([...GRUPO.rec26,...Array(8).fill(null)],'#34d399',[5,3]),
+        label:'2026', pointRadius:[3,3,3,3,0,0,0,0,0,0,0,0], borderWidth:2}
+    ]},
+    options:{...BASE_OPTS, scales:{
+      x:{...axStyle, grid:{display:false}},
+      y:{...axStyle, ticks:{...axStyle.ticks, callback:v=>'R$'+(v/1e6).toFixed(1)+'M'}}
+    }}
+  });
+  charts.cMarg = new Chart(document.getElementById('cMarg'), {
+    type:'line',
+    data:{labels:M12, datasets:[
+      {...lineDefaults(GRUPO.luc24,'#4a4f63'), label:'2024'},
+      {...lineDefaults(GRUPO.luc25,'#4f7fff'), label:'2025', borderWidth:2},
+      {...lineDefaults([...GRUPO.luc26,...Array(8).fill(null)],'#34d399',[5,3]),
+        label:'2026', pointRadius:[3,3,3,3,0,0,0,0,0,0,0,0], borderWidth:2}
+    ]},
+    options:{...BASE_OPTS, scales:{
+      x:{...axStyle, grid:{display:false}},
+      y:{...axStyle, suggestedMin:-15, suggestedMax:40,
+         ticks:{...axStyle.ticks, callback:v=>v+'%'}}
+    }}
+  });
+  const sorted = [...UNITS].sort((a,b)=>b.rec25_tot-a.rec25_tot);
+  charts.cUnits = new Chart(document.getElementById('cUnits'), {
+    type:'bar',
+    data:{labels:sorted.map(u=>u.name), datasets:[
+      {type:'bar', label:'Receita 2025', data:sorted.map(u=>u.rec25_tot),
+       backgroundColor:'rgba(79,127,255,0.5)', borderRadius:4, yAxisID:'y', order:2},
+      {type:'line', label:'Margem %', data:sorted.map(u=>u.luc25_avg),
+       borderColor:'#fbbf24', backgroundColor:'rgba(251,191,36,0.9)',
+       pointRadius:5, pointBackgroundColor:'#fbbf24', borderWidth:1.5, yAxisID:'y2', order:1, fill:false}
+    ]},
+    options:{...BASE_OPTS, scales:{
+      x:{...axStyle, grid:{display:false}},
+      y:{...axStyle, position:'left', ticks:{...axStyle.ticks, callback:v=>v>=1e6?'R$'+(v/1e6).toFixed(1)+'M':''}},
+      y2:{...axStyle, position:'right', grid:{display:false}, suggestedMin:-10, suggestedMax:30,
+          ticks:{...axStyle.ticks, callback:v=>v+'%'}}
+    }}
+  });
+}
+
+// ── UNIT CARDS ──
+let selectedUnit = null;
+let dpCharts = {};
+
+function buildUnitCards() {
+  const grid = document.getElementById('unit-cards-grid');
+  UNITS.forEach(u => {
+    const d26 = +(u.luc26_ytd - u.luc25_avg).toFixed(1);
+    const card = document.createElement('div');
+    card.className = `unit-card ${ucClass(u.luc26_ytd)}`;
+    card.id = 'uc-'+u.id;
+    card.onclick = () => selectUnit(u.id);
+    card.innerHTML = `
+      <div class="uc-top">
+        <div>
+          <div class="uc-name">${u.name}</div>
+          <div class="uc-region">${u.region}</div>
+        </div>
+        <span class="pill ${u.luc26_ytd>=15?'pill-green':u.luc26_ytd>=10?'pill-amber':'pill-red'}">${fP(u.luc26_ytd)}</span>
+      </div>
+      <div class="uc-metrics">
+        <div class="uc-metric">
+          <div class="uc-ml">Receita 25</div>
+          <div class="uc-mv" style="font-size:13px">${fK(u.rec25_tot)}</div>
+        </div>
+        <div class="uc-metric">
+          <div class="uc-ml">Rec 26 YTD</div>
+          <div class="uc-mv" style="font-size:13px">${fK(u.rec26_ytd)}</div>
+        </div>
+        <div class="uc-metric">
+          <div class="uc-ml">Δ Margem</div>
+          <div class="uc-mv" style="font-size:13px;color:${d26>=0?'var(--green)':'var(--red)'}">${d26>=0?'+':''}${d26}pp</div>
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  });
+  selectUnit('sjp1');
+}
+
+function selectUnit(id) {
+  document.querySelectorAll('.unit-card').forEach(c=>c.classList.remove('selected'));
+  const card = document.getElementById('uc-'+id);
+  if(card) card.classList.add('selected');
+  const u = UNITS.find(x=>x.id===id);
+  if(!u) return;
+  selectedUnit = id;
+
+  document.getElementById('dp-unit-name').textContent = u.name;
+  document.getElementById('dp-unit-sub').textContent = u.region;
+
+  const rec25tot = sumArr(u.rec25);
+  const rec26ytd = sumArr(u.rec26);
+  const luc25avg = avg(u.luc25);
+  const rh26avg = avg(u.rh26);
+  const d = +(u.luc26_ytd - u.luc25_avg).toFixed(1);
+
+  document.getElementById('dp-stats').innerHTML = `
+    <div class="dp-stat"><div class="dp-sl">Receita 2025</div><div class="dp-sv">${fK(rec25tot)}</div></div>
+    <div class="dp-stat"><div class="dp-sl">Receita 2026 YTD</div><div class="dp-sv">${fK(rec26ytd)}</div></div>
+    <div class="dp-stat"><div class="dp-sl">Margem 2025</div><div class="dp-sv" style="color:${pColor(u.luc25_avg)}">${fP(u.luc25_avg)}</div></div>
+    <div class="dp-stat"><div class="dp-sl">Margem 2026 YTD</div><div class="dp-sv" style="color:${pColor(u.luc26_ytd)}">${fP(u.luc26_ytd)} <span style="font-size:11px;color:${d>=0?'var(--green)':'var(--red)'}">${d>=0?'+':''}${d}pp</span></div></div>`;
+
+  const mkLine = (canvasId, data24, data25, data26, ylabel, pct=false) => {
+    Object.keys(dpCharts).filter(k=>k===canvasId).forEach(k=>{dpCharts[k].destroy();delete dpCharts[k];});
+    const ld = (data,color,dash=[]) => ({data,borderColor:color,backgroundColor:'transparent',borderWidth:1.5,pointRadius:0,fill:false,tension:.35,borderDash:dash});
+    dpCharts[canvasId] = new Chart(document.getElementById(canvasId), {
+      type:'line',
+      data:{labels:M12, datasets:[
+        {...ld(data24||Array(12).fill(null),'#4a4f63',[3,2]),label:'2024'},
+        {...ld(data25,'#4f7fff'),label:'2025', borderWidth:2},
+        {...ld([...data26,...Array(8).fill(null)],'#34d399',[5,3]),label:'2026',pointRadius:[2,2,2,2,0,0,0,0,0,0,0,0],borderWidth:2}
+      ]},
+      options:{...BASE_OPTS, scales:{
+        x:{...axStyle, grid:{display:false}},
+        y:{...axStyle, ticks:{...axStyle.ticks, callback:v=>pct?v+'%':(v>=1e6?'R$'+(v/1e6).toFixed(1)+'M':v>=1e3?'R$'+(v/1e3).toFixed(0)+'K':'')}}
+      }}
+    });
+  };
+
+  mkLine('dpRec', u.rec24, u.rec25, u.rec26, 'Receita', false);
+  mkLine('dpMarg', null, u.luc25, u.luc26, 'Margem', true);
+  mkLine('dpRH', null, u.rh25, u.rh26, 'RH%', true);
+  mkLine('dpIns', null, u.ins25, u.ins26, 'Ins%', true);
+  mkLine('dpOcp', null, u.ocp25, u.ocp26, 'Ocp%', true);
+}
+
+// ── COMPARATIVO ──
+function buildComparativo() {
+  // rank by margin
+  const byMarg = [...UNITS].sort((a,b)=>b.luc26_ytd-a.luc26_ytd);
+  const rmEl = document.getElementById('rankByMarg');
+  byMarg.forEach((u,i) => {
+    const d = +(u.luc26_ytd-u.luc25_avg).toFixed(1);
+    const col = pColor(u.luc26_ytd);
+    rmEl.innerHTML += `<div class="rank-row">
+      <span class="rank-num">${i+1}</span>
+      <span class="rank-name">${u.name}</span>
+      <div class="rank-bar-bg"><div class="rank-bar-fill" style="width:${Math.max(0,u.luc26_ytd*4)}%;background:${col}"></div></div>
+      <span class="rank-pct" style="color:${col}">${fP(u.luc26_ytd)}</span>
+      <span class="rank-rec">${fK(u.rec26_ytd)}</span>
+      <span class="rank-delta"><span class="pill ${d>=0?'pill-green':'pill-red'}" style="font-size:10px">${d>=0?'+':''}${d}pp</span></span>
+    </div>`;
+  });
+
+  // rank by revenue
+  const byRec = [...UNITS].sort((a,b)=>b.rec26_ytd-a.rec26_ytd);
+  const rrEl = document.getElementById('rankByRec');
+  byRec.forEach((u,i) => {
+    const d = +(u.luc26_ytd-u.luc25_avg).toFixed(1);
+    const maxR = byRec[0].rec26_ytd;
+    rrEl.innerHTML += `<div class="rank-row">
+      <span class="rank-num">${i+1}</span>
+      <span class="rank-name">${u.name}</span>
+      <div class="rank-bar-bg"><div class="rank-bar-fill" style="width:${(u.rec26_ytd/maxR*100).toFixed(0)}%;background:var(--accent)"></div></div>
+      <span class="rank-pct mono" style="color:var(--text);font-size:11px">${fK(u.rec26_ytd)}</span>
+      <span class="rank-delta"><span class="pill ${u.luc26_ytd>=15?'pill-green':u.luc26_ytd>=10?'pill-amber':'pill-red'}" style="font-size:10px">${fP(u.luc26_ytd)}</span></span>
+    </div>`;
+  });
+
+  // comparison table
+  const t = document.getElementById('compTable');
+  t.innerHTML = `<thead><tr>
+    <th>Unidade</th><th>Região</th>
+    <th class="r">Rec 2024</th><th class="r">Rec 2025</th><th class="r">Rec 26 YTD</th>
+    <th class="r">Marg 2025</th><th class="r">Marg 26 YTD</th><th class="r">Δ Marg</th>
+    <th class="r">RH 26</th><th class="r">Insumo 26</th>
+  </tr></thead><tbody>${
+    UNITS.sort((a,b)=>b.rec25_tot-a.rec25_tot).map(u=>{
+      const d=+(u.luc26_ytd-u.luc25_avg).toFixed(1);
+      const rec24=sumArr(u.rec24);
+      const rhAvg=avg(u.rh26); const insAvg=avg(u.ins26);
+      return `<tr>
+        <td class="unit-nm">${u.name}</td>
+        <td class="muted">${u.region}</td>
+        <td class="r">${fK(rec24)}</td>
+        <td class="r">${fK(u.rec25_tot)}</td>
+        <td class="r">${fK(u.rec26_ytd)}</td>
+        <td class="r" style="color:${pColor(u.luc25_avg)}">${fP(u.luc25_avg)}</td>
+        <td class="r" style="color:${pColor(u.luc26_ytd)}">${fP(u.luc26_ytd)}</td>
+        <td class="r" style="color:${d>=0?'var(--green)':'var(--red)'}">${d>=0?'+':''}${d}pp</td>
+        <td class="r" style="color:${rhAvg>24?'var(--red)':rhAvg>19?'var(--amber)':'var(--green)'}">${fP(rhAvg)}</td>
+        <td class="r" style="color:${insAvg>28?'var(--red)':insAvg>24?'var(--amber)':'var(--green)'}">${fP(insAvg)}</td>
+      </tr>`;
+    }).join('')
+  }</tbody>`;
+
+  // region chart
+  const curbaMeses = M4;
+  const ctbaUnits = UNITS.filter(u=>u.region==='Curitiba');
+  const mgaUnits = UNITS.filter(u=>u.region==='Maringá');
+  const sumMonth = (units,arr) => units.reduce((tot,u)=>tot+(u[arr][M4.indexOf(M4[0])]||0),0);
+  const ctba26 = M4.map((_,i)=>ctbaUnits.reduce((s,u)=>s+(u.rec26[i]||0),0));
+  const mga26 = M4.map((_,i)=>mgaUnits.reduce((s,u)=>s+(u.rec26[i]||0),0));
+  const ctba25 = M4.map((_,i)=>ctbaUnits.reduce((s,u)=>s+(u.rec25[i]||0),0));
+  const mga25 = M4.map((_,i)=>mgaUnits.reduce((s,u)=>s+(u.rec25[i]||0),0));
+
+  charts.cRegion = new Chart(document.getElementById('cRegion'), {
+    type:'bar',
+    data:{labels:M4, datasets:[
+      {label:'Curitiba 2025',data:ctba25,backgroundColor:'rgba(79,127,255,0.35)',borderRadius:3},
+      {label:'Maringá 2025',data:mga25,backgroundColor:'rgba(52,211,153,0.35)',borderRadius:3},
+      {label:'Curitiba 2026',data:ctba26,backgroundColor:'rgba(79,127,255,0.8)',borderRadius:3},
+      {label:'Maringá 2026',data:mga26,backgroundColor:'rgba(52,211,153,0.8)',borderRadius:3},
+    ]},
+    options:{...BASE_OPTS, scales:{
+      x:{...axStyle, grid:{display:false}},
+      y:{...axStyle, ticks:{...axStyle.ticks, callback:v=>'R$'+(v/1e6).toFixed(1)+'M'}}
+    }}
+  });
+
+  // scatter
+  charts.cScatter = new Chart(document.getElementById('cScatter'), {
+    type:'bubble',
+    data:{datasets: UNITS.map(u=>({
+      label:u.name,
+      data:[{x:u.rec25_tot/1000, y:u.luc25_avg, r:6}],
+      backgroundColor: u.region==='Curitiba'?'rgba(79,127,255,0.7)':'rgba(52,211,153,0.7)',
+      borderColor: u.region==='Curitiba'?'#4f7fff':'#34d399',
+      borderWidth:1
+    }))},
+    options:{...BASE_OPTS,
+      plugins:{...BASE_OPTS.plugins, tooltip:{
+        ...BASE_OPTS.plugins.tooltip,
+        callbacks:{label:ctx=>`${ctx.dataset.label}: R$${ctx.raw.x}K · ${ctx.raw.y}%`}
+      }},
+      scales:{
+        x:{...axStyle, title:{display:true,text:'Receita 2025 (R$K)',color:'#4a4f63',font:{size:10}},
+           ticks:{...axStyle.ticks, callback:v=>'R$'+v+'K'}},
+        y:{...axStyle, title:{display:true,text:'Margem %',color:'#4a4f63',font:{size:10}},
+           suggestedMin:-10, suggestedMax:25,
+           ticks:{...axStyle.ticks, callback:v=>v+'%'}}
+      }
+    }
+  });
+}
+
+// ── CUSTOS ──
+function buildCustos() {
+  const ld = (data,color,dash=[],bw=1.5) => ({data,borderColor:color,backgroundColor:'transparent',borderWidth:bw,pointRadius:0,fill:false,tension:.35,borderDash:dash});
+  charts.cCustos = new Chart(document.getElementById('cCustos'), {
+    type:'line',
+    data:{labels:M12, datasets:[
+      {...ld(GRUPO.rh25,'#4f7fff',[],2), label:'RH 2025'},
+      {...ld([...GRUPO.rh26,...Array(8).fill(null)],'#34d399',[5,3],2), label:'RH 2026',
+        pointRadius:[2,2,2,2,0,0,0,0,0,0,0,0]},
+      {...ld(GRUPO.ins25,'rgba(251,191,36,0.8)',[3,2]), label:'Insumo 2025'},
+      {...ld(Array(12).fill(19),'#4a4f63',[4,4]), label:'Meta 19%'},
+    ]},
+    options:{...BASE_OPTS, scales:{
+      x:{...axStyle, grid:{display:false}},
+      y:{...axStyle, suggestedMin:15, suggestedMax:40,
+         ticks:{...axStyle.ticks, callback:v=>v+'%'}}
+    }}
+  });
+
+  const unitRH = UNITS.map(u=>({n:u.name, v:avg(u.rh26)})).filter(u=>u.v!=null).sort((a,b)=>b.v-a.v);
+  charts.cRHUnit = new Chart(document.getElementById('cRHUnit'), {
+    type:'bar',
+    data:{labels:unitRH.map(u=>u.n), datasets:[
+      {label:'RH %',data:unitRH.map(u=>+u.v.toFixed(1)),
+       backgroundColor:unitRH.map(u=>u.v>24?'rgba(248,113,113,0.7)':u.v>19?'rgba(251,191,36,0.7)':'rgba(52,211,153,0.7)'),
+       borderRadius:4},
+      {type:'line',label:'Meta 19%',data:Array(unitRH.length).fill(19),borderColor:'#4f7fff',
+       borderDash:[4,3],pointRadius:0,borderWidth:1.5,fill:false}
+    ]},
+    options:{...BASE_OPTS, scales:{
+      x:{...axStyle, grid:{display:false}},
+      y:{...axStyle, min:0, suggestedMax:40, ticks:{...axStyle.ticks, callback:v=>v+'%'}}
+    }}
+  });
+
+  // cost breakdown table
+  const ct = document.getElementById('costTable');
+  ct.innerHTML = `<thead><tr>
+    <th>Unidade</th><th>Região</th>
+    <th class="r">RH 2025</th><th class="r">RH 2026</th>
+    <th class="r">Insumo 2025</th><th class="r">Insumo 2026</th>
+    <th class="r">Ocupação 2025</th><th class="r">Ocupação 2026</th>
+    <th class="r">Margem 2026</th>
+  </tr></thead><tbody>${
+    UNITS.map(u=>{
+      const rh25a=avg(u.rh25)||0,rh26a=avg(u.rh26)||0;
+      const ins25a=avg(u.ins25)||0,ins26a=avg(u.ins26)||0;
+      const ocp25a=avg(u.ocp25)||0,ocp26a=avg(u.ocp26)||0;
+      const drh=+(rh26a-rh25a).toFixed(1);
+      return `<tr>
+        <td class="unit-nm">${u.name}</td>
+        <td class="muted">${u.region}</td>
+        <td class="r">${fP(rh25a)}</td>
+        <td class="r" style="color:${rh26a>24?'var(--red)':rh26a>19?'var(--amber)':'var(--green)'}">${fP(rh26a)}</td>
+        <td class="r">${fP(ins25a)}</td>
+        <td class="r" style="color:${ins26a>28?'var(--amber)':'var(--text)'}">${fP(ins26a)}</td>
+        <td class="r">${fP(ocp25a)}</td>
+        <td class="r">${fP(ocp26a)}</td>
+        <td class="r" style="color:${pColor(u.luc26_ytd)}">${fP(u.luc26_ytd)}</td>
+      </tr>`;
+    }).join('')
+  }</tbody>`;
+}
+
+// ── INIT ──
+window.addEventListener('load', () => {
+  buildOverview();
+});
+</script>
+</body>
+</html>
